@@ -440,15 +440,30 @@ async function deleteMember(m){
 }
 
 /* ---------- 사진 ---------- */
+async function decodeToBitmapOrImg(file){
+  try{ return await createImageBitmap(file); }
+  catch(e){
+    // 일부 모바일 브라우저는 HEIC 등 특정 형식에서 createImageBitmap이 실패함 — <img> 디코딩으로 한 번 더 시도
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();
+      await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src=url; });
+      return img;
+    } finally { URL.revokeObjectURL(url); }
+  }
+}
 async function shrink(file){
-  const bmp=await createImageBitmap(file);
-  const max=900, sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const src=await decodeToBitmapOrImg(file);
+  const w=src.width||src.naturalWidth, h=src.height||src.naturalHeight;
+  if(!w||!h) throw new Error('decode-failed');
+  const max=900, sc=Math.min(1,max/Math.max(w,h));
   const c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(bmp.width*sc)); c.height=Math.max(1,Math.round(bmp.height*sc));
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  bmp.close&&bmp.close();
+  c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc));
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  src.close&&src.close();
   let q=.8,url=c.toDataURL('image/jpeg',q);
   while(url.length*0.75>160000&&q>0.3){ q-=0.1; url=c.toDataURL('image/jpeg',q); }
+  if(!url||url==='data:,') throw new Error('encode-failed');
   return url;
 }
 function photosOf(mid){
@@ -470,16 +485,18 @@ async function uploadPhotos(mid,ds,files){
   if(room<=0) return toast(`하루에 ${MAX_PHOTOS}장까지 올릴 수 있습니다`);
   const batch=images.slice(0,room);
   toast(images.length>room?`${MAX_PHOTOS}장까지만 가능해 ${batch.length}장만 올립니다`:(batch.length>1?`사진 ${batch.length}장 처리 중…`:'사진 처리 중…'));
-  let ok=0;
+  let ok=0, failDecode=0, failSave=0;
   for(let i=0;i<batch.length;i++){
-    let src; try{ src=await shrink(batch[i]); }catch(e){ continue; }
+    let src; try{ src=await shrink(batch[i]); }catch(e){ failDecode++; continue; }
     const id=rkey(mid,ds)+'__'+Date.now().toString(36)+i, at=new Date().toISOString();
     try{ await setDoc(doc(fs,'photos',id),{memberId:mid,date:ds,src,at}); PHOTO[id]={memberId:mid,date:ds,src,at}; ok++; }
-    catch(e){ toast('사진 업로드 실패 — 용량을 줄여 다시 시도해 주세요'); }
+    catch(e){ failSave++; }
   }
-  if(!ok) return;
+  if(failDecode) toast(`${failDecode}장은 사진 형식을 처리하지 못해 올리지 못했습니다. 스크린샷으로 저장한 뒤 다시 시도해 보세요`);
+  if(failSave) toast('일부 사진 저장에 실패했습니다 — 인터넷 연결을 확인하고 다시 시도해 주세요');
+  if(!ok){ if(!failDecode&&!failSave) toast('사진을 올리지 못했습니다. 다시 시도해 주세요'); return; }
   paintPhotos();
-  if(await saveRec(mid,ds,{hasPhoto:true,photoCount:have+ok})) toast('인증 완료');
+  if(await saveRec(mid,ds,{hasPhoto:true,photoCount:have+ok})) toast(ok<batch.length?`사진 ${ok}장 인증 완료 (일부 실패)`:'인증 완료');
 }
 async function removePhoto(id,mid,ds){
   const list=photosOf(mid);
