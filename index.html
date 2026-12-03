@@ -315,7 +315,7 @@ const LSC = 'studyatt.fbcfg.v1';
 
 let fs=null;
 let MEM=[], REC={}, PHOTO={};
-let CFG={title:'스터디 출결 체크',startDate:null,endDate:null};
+let CFG={title:'스터디 출결 체크',startDate:null,endDate:null,dlOffset:1,dlHour:2,dlMinute:0};
 let me=null, isAdmin=false, tab='board', wkStart=null;
 let cdTimer=null, photoUnsub=null, photoDate=null, photoReady=false;
 const MAX_PHOTOS=10;
@@ -325,7 +325,18 @@ const fmtDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numer
 const todayKST=()=>fmtDate.format(new Date());
 const dowOf=ds=>new Date(ds+'T12:00:00+09:00').getUTCDay();
 const addDays=(ds,n)=>fmtDate.format(new Date(new Date(ds+'T12:00:00+09:00').getTime()+n*864e5));
-const deadlineOf=ds=>new Date(addDays(ds,1)+'T02:00:00+09:00').getTime();
+const pad2=n=>String(n).padStart(2,'0');
+const deadlineOf=ds=>new Date(addDays(ds,CFG.dlOffset??1)+'T'+pad2(CFG.dlHour??2)+':'+pad2(CFG.dlMinute??0)+':00+09:00').getTime();
+function deadlineLabel(ds){
+  const h=CFG.dlHour??2, mi=CFG.dlMinute??0, off=CFG.dlOffset??1;
+  const ampm=h<12?'오전':'오후', h12=(h%12)||12;
+  return `${off===0?'당일':'익일'} ${ampm} ${h12}:${pad2(mi)} (${mmdd(addDays(ds,off))})`;
+}
+function deadlineRuleText(){
+  const h=CFG.dlHour??2, mi=CFG.dlMinute??0, off=CFG.dlOffset??1;
+  const ampm=h<12?'오전':'오후', h12=(h%12)||12;
+  return `${off===0?'그날':'다음날'} ${ampm} ${h12}:${pad2(mi)}`;
+}
 const mondayOf=ds=>{const d=dowOf(ds);return addDays(ds,d===0?-6:1-d);};
 const mmdd=ds=>ds.slice(5).replace('-','/');
 function dateRange(){
@@ -424,7 +435,7 @@ async function saveMember(m){
 }
 async function saveCfg(patch){
   Object.assign(CFG,patch);
-  try{ await setDoc(doc(fs,'config','settings'),{title:CFG.title,startDate:CFG.startDate,endDate:CFG.endDate}); return true; }
+  try{ await setDoc(doc(fs,'config','settings'),{title:CFG.title,startDate:CFG.startDate,endDate:CFG.endDate,dlOffset:CFG.dlOffset,dlHour:CFG.dlHour,dlMinute:CFG.dlMinute}); return true; }
   catch(e){ toast('설정 저장 실패'); return false; }
 }
 async function deleteMember(m){
@@ -666,7 +677,7 @@ function viewBoard(){
       <span><span class="cell c-wait">·</span> 아직 기한 전</span>
       <span><span class="cell c-none"></span> 인증 없음</span>
     </div>
-    <div class="sumrow" style="margin-top:10px">과목과 상관없이 날마다 공부 인증 사진을 올립니다. 한 주(월~일) 7일 중 <b>5일 이상</b> 인증하면 그 주는 <b>패스</b>입니다. 인증하지 못한 날은 그냥 인증 없음으로 두고, 주 단위 패스·논패스만 봅니다. 각 날짜의 업로드 기한은 <b>익일 02:00</b>입니다.</div></div>`;
+    <div class="sumrow" style="margin-top:10px">과목과 상관없이 날마다 공부 인증 사진을 올립니다. 한 주(월~일) 7일 중 <b>5일 이상</b> 인증하면 그 주는 <b>패스</b>입니다. 인증하지 못한 날은 그냥 인증 없음으로 두고, 주 단위 패스·논패스만 봅니다. 각 날짜의 업로드 기한은 <b>${deadlineRuleText()}</b>입니다.</div></div>`;
 }
 
 function viewDay(ds){
@@ -676,7 +687,7 @@ function viewDay(ds){
       <div class="lab">${mmdd(ds)} (${DAY_KO[dow]}) 인증 사진 업로드 마감까지</div>
       <div class="clock" id="cdClock">--:--:--</div></div>
       <div class="spacer"></div>
-      <div class="due">마감 ${mmdd(addDays(ds,1))} 02:00<br><span id="cdNote" class="muted"></span></div></div>`;
+      <div class="due">마감 ${deadlineLabel(ds)}<br><span id="cdNote" class="muted"></span></div></div>`;
   if(!ACT().length) return html+`<div class="card muted small">참가자가 없습니다.</div>`;
 
   [...ACT()].sort((a,b)=>(a.id===me?-1:b.id===me?1:0)).forEach(m=>{
@@ -693,7 +704,7 @@ function viewDay(ds){
       ctrl+=`<button class="btn sm ghost" data-act="pastebtn" data-m="${m.id}" data-d="${ds}">붙여넣기</button>`;
       if(mine) ctrl+=`<div class="pastebox" contenteditable="true" spellcheck="false" autocapitalize="off" autocorrect="off" data-act="pastebox" data-hint="Ctrl+V로 사진 붙여넣기 · 휴대폰은 여기를 길게 눌러 ‘붙여넣기’"></div>`;
     }else if(mine&&locked){
-      ctrl+=`<span class="lock">마감(익일 02:00) 이후에는 사진을 추가할 수 없고, 마지막 1장은 지울 수 없습니다. 변경은 관리자에게 요청하세요</span>`;
+      ctrl+=`<span class="lock">마감(${deadlineRuleText()}) 이후에는 사진을 추가할 수 없고, 마지막 1장은 지울 수 없습니다. 변경은 관리자에게 요청하세요</span>`;
     }
     if(isAdmin){
       const cur=(r&&r.override)||'';
@@ -771,6 +782,31 @@ function viewAdmin(){
     <input type="text" id="cTitle" value="${esc(CFG.title||'')}" placeholder="스터디 출결 체크">
     <div class="row" style="margin-top:12px"><button class="btn sm" id="cSave">기간·이름 저장</button></div>
     <div class="muted small" style="margin-top:10px">기간은 월요일 시작 기준으로 주 단위로 나뉘어 표시됩니다.</div></div>
+  <div class="card"><h3>인증 마감 시간 설정</h3>
+    <div class="muted small" style="margin-bottom:10px">현재 마감: <b>${deadlineRuleText()}</b> — 예: 그날 자정 전까지로 하려면 "그날·오후·11:30"처럼 설정하세요.</div>
+    <div class="row">
+      <div style="flex:1;min-width:110px"><label class="fl">기준일</label>
+        <select class="sel" id="dlOffset" style="width:100%">
+          <option value="0" ${(CFG.dlOffset??1)===0?'selected':''}>그날(당일)</option>
+          <option value="1" ${(CFG.dlOffset??1)===1?'selected':''}>다음날(익일)</option>
+        </select></div>
+      <div style="flex:1;min-width:100px"><label class="fl">오전/오후</label>
+        <select class="sel" id="dlAmpm" style="width:100%">
+          <option value="am" ${(CFG.dlHour??2)<12?'selected':''}>오전</option>
+          <option value="pm" ${(CFG.dlHour??2)>=12?'selected':''}>오후</option>
+        </select></div>
+      <div style="flex:1;min-width:90px"><label class="fl">시</label>
+        <select class="sel" id="dlHour12" style="width:100%">${Array.from({length:12},(_,i)=>i+1).map(h=>{
+          const h24=((CFG.dlHour??2)%12)||12; return `<option value="${h}" ${h===h24?'selected':''}>${h}시</option>`;
+        }).join('')}</select></div>
+      <div style="flex:1;min-width:90px"><label class="fl">분</label>
+        <select class="sel" id="dlMinute" style="width:100%">
+          <option value="0" ${(CFG.dlMinute??0)===0?'selected':''}>00분</option>
+          <option value="30" ${(CFG.dlMinute??0)===30?'selected':''}>30분</option>
+        </select></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="dlSave">마감 시간 저장</button></div>
+    <div class="muted small" style="margin-top:10px">예를 들어 "다음날·오전·2시·00분"으로 두면 그날 치 사진을 다음날 새벽 2시까지 올릴 수 있습니다. 바꾸면 그 순간부터 모든 날짜에 새 마감이 적용됩니다.</div></div>
   <div class="card"><h3>출결 변경 권한</h3>
     <div class="muted small">요일 탭의 각 참가자 카드에서 <b>자동 판정 / 인증 / 인증 없음</b>을 직접 지정할 수 있습니다.
     마감이 지난 날짜의 사진도 관리자 모드에서는 올리고 뺄 수 있습니다.</div></div>
@@ -871,6 +907,15 @@ function bindView(){
     if(await saveCfg({startDate:s,endDate:e,title:document.getElementById('cTitle').value.trim()||'스터디 출결 체크'})){
       wkStart=null; toast('기간을 저장했습니다'); render();
     }
+  };
+  const ds2=document.getElementById('dlSave');
+  if(ds2) ds2.onclick=async()=>{
+    const off=+document.getElementById('dlOffset').value;
+    const ampm=document.getElementById('dlAmpm').value;
+    const h12=+document.getElementById('dlHour12').value;
+    const mi=+document.getElementById('dlMinute').value;
+    let h24=h12%12; if(ampm==='pm') h24+=12;
+    if(await saveCfg({dlOffset:off,dlHour:h24,dlMinute:mi})){ toast('마감 시간을 저장했습니다'); render(); }
   };
   v.querySelectorAll('[data-act="adel"]').forEach(b=>b.onclick=()=>{
     const t=memById(b.dataset.m); if(!t) return;
@@ -1100,7 +1145,8 @@ function loadConfig(){
   renderGate();
 
   onSnapshot(doc(fs,'config','settings'),s=>{
-    if(s.exists()){ const d=s.data(); CFG={title:d.title||'스터디 출결 체크',startDate:d.startDate||null,endDate:d.endDate||null}; }
+    if(s.exists()){ const d=s.data(); CFG={title:d.title||'스터디 출결 체크',startDate:d.startDate||null,endDate:d.endDate||null,
+      dlOffset:[0,1].includes(d.dlOffset)?d.dlOffset:1, dlHour:(Number.isInteger(d.dlHour)&&d.dlHour>=0&&d.dlHour<=23)?d.dlHour:2, dlMinute:[0,30].includes(d.dlMinute)?d.dlMinute:0}; }
     restoreSession(); softRender();
   },()=>{});
 
