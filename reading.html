@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>독서 모임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+  --fg:#e9ecf2; --mut:#9aa3b2; --dim:#6b7383;
+  --green:#28c76f; --red:#ea4f58; --amber:#f0a92e; --blue:#4a8cf7;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 80px}
+.hide{display:none !important}
+
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.brand{font-weight:900;font-size:20px;letter-spacing:-.4px}
+.brand .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:2px}
+.period{color:var(--mut);font-size:13px}
+.spacer{flex:1}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--fg)}
+.chip.admin{border-color:#6b4bd6;background:#2a2244;color:#cdc0ff;font-weight:700}
+.hbtn{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:500}
+.hbtn.on{background:var(--fg);color:#13161b;border-color:var(--fg);font-weight:700}
+.linkbtn{color:var(--mut);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+
+.wknav{display:flex;align-items:center;gap:10px;margin:16px 0 10px}
+.wknav button{width:34px;height:34px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--fg);font-size:15px;line-height:1}
+.wknav button:disabled{opacity:.3;cursor:not-allowed}
+.wknav .lab{font-size:13.5px;font-weight:700}
+.wknav .lab span{color:var(--mut);font-weight:400;font-size:12.5px;margin-left:7px}
+
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{white-space:nowrap;padding:9px 15px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mut);font-size:13.5px;font-weight:500}
+nav.tabs button.on{background:var(--fg);color:#13161b;border-color:var(--fg);font-weight:700}
+nav.tabs button:disabled{opacity:.32;cursor:not-allowed}
+nav.tabs button .sub{font-size:11px;opacity:.7;margin-left:5px}
+nav.tabs button.sun{color:#e08a90}
+nav.tabs button.sun.on{background:#e08a90;border-color:#e08a90;color:#171a21}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:700}
+.muted{color:var(--mut)} .small{font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.fl{display:block;font-size:12.5px;color:var(--mut);margin:0 0 5px}
+input[type=text],input[type=password],input[type=date],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+textarea{min-height:120px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.btn{background:var(--blue);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--fg);font-weight:500}
+.btn.red{background:var(--red)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;line-height:1.5}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin-bottom:10px}
+
+.gate{max-width:440px;margin:6vh auto 0}
+.setup{max-width:680px;margin:4vh auto 0}
+.gate .title,.setup .title{font-size:26px;font-weight:900;text-align:center;letter-spacing:-.5px}
+.gate .sub,.setup .sub{text-align:center;color:var(--mut);font-size:13.5px;margin:6px 0 22px}
+.memlist{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.memlist button{padding:8px 13px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13.5px}
+.memlist button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.err{color:var(--red);font-size:12.5px;margin-top:8px;min-height:18px}
+
+.cd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(180deg,#1b2030,#171a21);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.cd .lab{font-size:12.5px;color:var(--mut)}
+.cd .clock{font-size:28px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.cd .clock.warn{color:var(--amber)}
+.cd .clock.over{color:var(--red);font-size:20px}
+.cd .due{font-size:12.5px;color:var(--dim)}
+
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.mcard.me{border-color:#39507e;background:#161b26}
+.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mname{font-weight:700} .mnick{color:var(--dim);font-size:12.5px}
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.badge i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.b-present{background:rgba(40,199,111,.14);color:var(--green)}
+.b-absent{background:rgba(234,79,88,.14);color:var(--red)}
+.b-wait{background:rgba(240,169,46,.14);color:var(--amber)}
+.b-free{background:rgba(74,140,247,.14);color:var(--blue)}
+.b-none{background:var(--panel2);color:var(--dim)}
+.badge.ovr::after{content:'관리자';font-size:9.5px;opacity:.75;margin-left:2px}
+.subs{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 0}
+.subs .nos{color:var(--dim);font-size:12.5px}
+.sub-pill{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 9px;font-size:12.5px}
+.sub-pill.off{opacity:.45;text-decoration:line-through}
+.sub-pill.ex{opacity:.4}
+.sub-pill input{accent-color:var(--amber);width:14px;height:14px;margin:0}
+.sub-pill .tag{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.photorow{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.thumb{width:84px;height:84px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:var(--panel2);cursor:zoom-in}
+.ph-empty{width:84px;height:84px;border-radius:10px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:11.5px;text-align:center}
+.phgrid{display:flex;gap:10px;flex-wrap:wrap}
+.phitem{position:relative}
+.phx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;line-height:20px;text-align:center;border:2px solid var(--panel);padding:0}
+.mcard.me .phx{border-color:#161b26}
+.pastebox{min-height:40px;flex:1;min-width:210px;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;color:var(--fg);font-size:12.5px;outline:none;-webkit-user-select:text;user-select:text;word-break:break-all}
+.pastebox:empty::before{content:attr(data-hint);color:var(--dim)}
+.pastebox:focus{border-color:var(--blue);background:#1a2030}
+.lock{font-size:11.5px;color:var(--dim)}
+
+.board{overflow-x:auto}
+table.bd{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+table.bd th,table.bd td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+table.bd th{color:var(--mut);font-weight:500;font-size:11.5px;background:var(--panel)}
+table.bd td.nm,table.bd th.nm{text-align:left;position:sticky;left:0;background:var(--panel);z-index:2;padding-right:14px}
+table.bd th.nm{z-index:3}
+table.bd tr:hover td,table.bd tr:hover td.nm{background:#1b1f27}
+.wkblock{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--panel2)}
+.wkblock .wh{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.wkblock .wh b{font-size:13.5px}
+.wkblock.cur{border-color:#39507e}
+.wkblock table.bd th,.wkblock table.bd td.nm{background:var(--panel2)}
+.wkblock table.bd tr:hover td,.wkblock table.bd tr:hover td.nm{background:#242935}
+.cell{display:inline-flex;width:22px;height:22px;border-radius:7px;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.c-present{background:rgba(40,199,111,.18);color:var(--green)}
+.c-absent{background:rgba(234,79,88,.18);color:var(--red)}
+.c-wait{background:rgba(240,169,46,.16);color:var(--amber)}
+.c-free{background:rgba(74,140,247,.16);color:var(--blue)}
+.c-none{background:#20242d;color:#4b5261}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sumrow{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:4px}
+.sumrow b{color:var(--fg)}
+
+.dayblock{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+.dayblock .dh{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.dayblock .dh b{font-size:14px}
+.sgrid{display:flex;flex-direction:column;gap:7px}
+.srow{display:flex;gap:8px;align-items:center}
+.srow input[type=text]{flex:1}
+.exbtn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 12px;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.exbtn.on{background:rgba(240,169,46,.16);border-color:#6a5420;color:var(--amber);font-weight:700}
+.delx{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 11px;color:var(--dim)}
+.addsub{font-size:12.5px;color:var(--blue);margin-top:8px}
+
+.modal{position:fixed;inset:0;background:rgba(5,7,11,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal img{max-width:100%;max-height:82vh;border-radius:12px}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;max-width:420px;width:100%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#eef1f6;color:#13161b;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:60;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.sel{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:12px}
+@media(max-width:560px){
+  .wrap{padding:14px 12px 70px}
+  .cd .clock{font-size:23px}
+  .thumb,.ph-empty{width:72px;height:72px}
+}
+
+/* ---- 독서 모임 전용 ---- */
+.calwrap{display:flex;flex-direction:column;gap:10px}
+.calnav{display:flex;align-items:center;gap:10px}
+.calnav button{width:34px;height:34px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--fg);font-size:15px;line-height:1}
+.calnav .lab{font-size:15px;font-weight:800;white-space:nowrap}
+.calnav .sel{max-width:190px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+@media(max-width:560px){.calcell{min-height:58px;padding:4px 5px}.calcell .pg{font-size:12px}.calcell .bk{display:none}.calnav .sel{max-width:130px}}
+.caldow{text-align:center;font-size:12px;color:var(--mut);padding:4px 0;font-weight:700}
+.caldow.s0{color:#ff8b8b}.caldow.s6{color:#8fb6ff}
+.calcell{min-height:72px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:6px 7px;display:flex;flex-direction:column;gap:4px;text-align:left;position:relative}
+.calcell.pad{background:transparent;border-color:transparent}
+.calcell.can{cursor:pointer}
+.calcell.can:hover{border-color:var(--blue)}
+.calcell.future{opacity:.35}
+.calcell .d{font-size:12.5px;color:var(--mut);font-weight:700}
+.calcell.s0 .d{color:#ff8b8b}.calcell.s6 .d{color:#8fb6ff}
+.calcell.today{border-color:var(--amber)}
+.calcell.has{background:#15291d;border-color:#276b44}
+.calcell .pg{font-size:14px;font-weight:900;color:var(--green);line-height:1.2}
+.calcell .bk{font-size:10.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calcell .cam{position:absolute;right:6px;top:6px;font-size:11px}
+.calsum{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.calsum b{color:var(--fg)}
+
+.bk-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.bk-row:first-of-type{border-top:0}
+.bk-cv{width:52px;height:74px;border-radius:7px;object-fit:cover;background:var(--panel2);border:1px solid var(--line);flex:none}
+.bk-cv.ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--dim);text-align:center;padding:4px}
+.bk-main{flex:1;min-width:0}
+.bk-t{font-weight:700;font-size:14.5px}
+.bk-a{font-size:12.5px;color:var(--mut)}
+.bar{height:7px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.bk-meta{font-size:12px;color:var(--mut);margin-top:5px}
+.bk-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.sh{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.sh .cv{width:100%;aspect-ratio:2/3;border-radius:9px;object-fit:cover;background:var(--panel2);border:1px solid var(--line)}
+.sh .cv.ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--dim);padding:10px;font-weight:700;line-height:1.4}
+.sh .t{font-weight:800;font-size:13.5px;line-height:1.35}
+.sh .a{font-size:11.5px;color:var(--mut)}
+.sh .f{font-size:11.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:7px;margin-top:auto}
+.sh .who2{font-size:11.5px;color:var(--green);font-weight:700}
+
+.statrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-width:84px}
+.stat .n{font-size:16px;font-weight:900;line-height:1.2}
+.stat .l{font-size:11px;color:var(--mut)}
+.rdlg .pv{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px}
+.rdlg .pv b{font-size:17px;color:var(--green)}
+.modal .box{max-height:88vh;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== SETUP ===== -->
+  <section id="setup" class="setup hide">
+    <div class="title">Firebase 연결이 필요합니다</div>
+    <div class="card">
+      <h3>설정값 붙여넣기</h3>
+      <div class="small muted" style="margin-bottom:10px">Firebase 콘솔 → 프로젝트 설정 → 내 앱 → firebaseConfig 값을 통째로 붙여넣으세요.</div>
+      <textarea id="cfgIn" rows="9" placeholder='{ "apiKey": "...", "projectId": "..." }'></textarea>
+      <div class="err" id="cfgErr"></div>
+      <div class="row"><button class="btn" id="cfgSave">연결하기</button></div>
+    </div>
+  </section>
+
+  <!-- ===== GATE ===== -->
+  <section id="gate" class="gate hide">
+    <div class="title">독서 모임</div>
+    <div class="sub">개인 비밀번호로 입장합니다</div>
+    <div class="card" id="loginCard">
+      <h3>입장하기</h3>
+      <div id="noMem" class="muted small hide" style="margin-bottom:10px">승인된 참가자가 아직 없습니다. 아래에서 가입을 신청해 주세요.</div>
+      <label class="fl">참가자 선택</label>
+      <div class="memlist" id="memList"></div>
+      <label class="fl">개인 비밀번호</label>
+      <input type="password" id="pwIn" placeholder="비밀번호 입력" autocomplete="off">
+      <div class="err" id="loginErr"></div>
+      <div class="small" id="gateNote" style="color:var(--green);margin-top:8px"></div>
+      <div class="row" style="margin-top:4px">
+        <button class="btn" id="loginBtn">입장</button>
+        <button class="btn ghost" id="toReg">새 참가자 등록</button>
+      </div>
+    </div>
+    <div class="card hide" id="regCard">
+      <h3>새 참가자 등록</h3>
+      <label class="fl">이름</label>
+      <input type="text" id="rName" placeholder="홍길동" autocomplete="off">
+      <label class="fl" style="margin-top:10px">별명 <span style="color:var(--dim)">(적으면 다른 사람에게는 별명만 보입니다)</span></label>
+      <input type="text" id="rNick" placeholder="길동쌤" autocomplete="off">
+      <label class="fl" style="margin-top:10px">개인 비밀번호</label>
+      <input type="password" id="rPw" placeholder="4자 이상" autocomplete="new-password">
+      <label class="fl" style="margin-top:10px">비밀번호 확인</label>
+      <input type="password" id="rPw2" placeholder="다시 입력" autocomplete="new-password">
+      <div class="err" id="regErr"></div>
+      <div class="row" style="margin-top:4px">
+        <button class="btn" id="regBtn">가입 신청</button>
+        <button class="btn ghost" id="toLogin">돌아가기</button>
+      </div>
+      <div class="small muted" style="margin-top:10px">신청하면 관리자가 승인한 뒤에 입장할 수 있습니다.</div>
+    </div>
+    <div class="small" style="text-align:center;color:var(--dim);margin-top:14px">
+      비밀번호는 서로를 구분하는 간단한 장치입니다. 다른 곳에서 쓰는 비밀번호는 사용하지 마세요.
+    </div>
+  </section>
+
+  <!-- ===== APP ===== -->
+  <div id="app" class="hide">
+    <header class="top">
+      <div class="brand"><span class="dot"></span><span id="siteTitle">독서 모임</span></div>
+      <div class="period" id="periodLab"></div>
+      <div class="spacer"></div>
+      <div class="who">
+        <span class="chip" id="meChip"></span>
+        <button class="hbtn" id="meBtn">내 정보</button>
+        <button class="hbtn hide" id="adminBtn">관리자</button>
+        <button class="linkbtn" id="logoutBtn">나가기</button>
+      </div>
+    </header>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="view"></div>
+  </div>
+
+</div>
+
+<script type="module">
+/* ============================================================
+   독서 모임 — 기록 사이트 (Firebase Firestore)
+   컬렉션: rc_members / rc_books / rc_reads / rc_config
+   (기존 출결 사이트와 같은 Firebase 프로젝트를 써도 서로 섞이지 않습니다)
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBDqiLc97xhQOpHvurWztvYJxoPlEUqA4k",
+  authDomain: "ost-study.firebaseapp.com",
+  projectId: "ost-study",
+  storageBucket: "ost-study.firebasestorage.app",
+  messagingSenderId: "196945868962",
+  appId: "1:196945868962:web:d33898d60618e94f0abffb",
+  measurementId: "G-6QNPCW742H"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore, doc, collection, query, where,
+  onSnapshot, setDoc, deleteDoc, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const DAY_KO=['일','월','화','수','목','금','토'];
+/* 관리자 비밀번호는 코드에 그대로 적지 않고 PBKDF2 해시로만 둡니다. */
+const ADMIN_AUTH = {
+  salt: "43dbda6ae46db969ced79c35ff640e3b",
+  iter: 200000,
+  hash: "4409248d5ed22813fc1448643835510a30933e6ac09b72f84e3f22b196872894"
+};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
+async function pbkdf2(pw,saltHex,iter){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(saltHex),iterations:iter},key,256));
+}
+const verifyAdmin=async pw=>!!pw&&(await pbkdf2(pw,ADMIN_AUTH.salt,ADMIN_AUTH.iter))===ADMIN_AUTH.hash;
+const LS='readclub.me.v1', LSC='readclub.fbcfg.v1';
+const C_MEM='rc_members', C_BOOK='rc_books', C_READ='rc_reads', C_CFG='rc_config';
+
+let fs=null;
+let MEM=[], BOOK={}, READ={};
+let CFG={title:'독서 모임'};
+let me=null, isAdmin=false, tab='status';
+let calYM=null, calWho=null, deferredRender=false;
+
+/* ---------- 날짜(KST) ---------- */
+const fmtDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+const todayKST=()=>fmtDate.format(new Date());
+const dowOf=ds=>new Date(ds+'T12:00:00+09:00').getUTCDay();
+const addDays=(ds,n)=>fmtDate.format(new Date(new Date(ds+'T12:00:00+09:00').getTime()+n*864e5));
+const pad2=n=>String(n).padStart(2,'0');
+const mmdd=ds=>ds.slice(5,7)+'/'+ds.slice(8,10);
+const ymOf=ds=>ds.slice(0,7);
+const daysInMonth=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+
+/* ---------- 공통 ---------- */
+async function sha(s){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dispName=m=>(m&&(m.nickname||m.name))||'';
+const labelText=m=>(isAdmin&&m&&m.nickname&&m.nickname!==m.name)?`${m.nickname} (${m.name})`:dispName(m);
+const labelHtml=m=>(isAdmin&&m&&m.nickname&&m.nickname!==m.name)?`${esc(m.nickname)} <span class="mnick">(${esc(m.name)})</span>`:esc(dispName(m));
+const isApproved=m=>!!m&&m.approved!==false;
+const ACT=()=>MEM.filter(isApproved);
+const pendingList=()=>MEM.filter(m=>!isApproved(m));
+const memById=id=>MEM.find(m=>m.id===id)||null;
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function banner(title,html){
+  const d=document.createElement('div'); d.className='card';
+  d.style.cssText='border-color:#7a3a3f;background:#241a1c';
+  d.innerHTML=`<h3 style="color:var(--red)">${esc(title)}</h3><div class="small">${html}</div>`;
+  const w=document.querySelector('.wrap'); w.insertBefore(d,w.firstChild);
+}
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2800);
+}
+function confirmBox(msg,onOk){
+  const d=document.createElement('div'); d.className='modal';
+  d.innerHTML=`<div class="box"><div style="margin-bottom:16px">${esc(msg)}</div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-x>취소</button><button class="btn sm" data-ok>확인</button></div></div>`;
+  d.querySelector('[data-x]').onclick=()=>d.remove();
+  d.querySelector('[data-ok]').onclick=()=>{ d.remove(); onOk(); };
+  document.body.appendChild(d);
+}
+
+/* ---------- 책 / 기록 ---------- */
+const booksOf=mid=>Object.values(BOOK).filter(b=>b.memberId===mid)
+  .sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+const readingOf=mid=>booksOf(mid).filter(b=>b.status!=='done');
+const doneOf=mid=>booksOf(mid).filter(b=>b.status==='done');
+const allDone=()=>Object.values(BOOK).filter(b=>b.status==='done'&&isApproved(memById(b.memberId)))
+  .sort((a,b)=>String(b.finishedAt||'').localeCompare(String(a.finishedAt||'')));
+const readsOfBook=bid=>Object.values(READ).filter(r=>r.bookId===bid)
+  .sort((a,b)=>a.date.localeCompare(b.date));
+const readsOfMember=mid=>Object.values(READ).filter(r=>r.memberId===mid)
+  .sort((a,b)=>a.date.localeCompare(b.date));
+const readKey=(mid,bid,ds)=>mid+'__'+bid+'__'+ds;
+const readAt=(mid,bid,ds)=>READ[readKey(mid,bid,ds)]||null;
+const readsOnDate=(mid,ds)=>Object.values(READ).filter(r=>r.memberId===mid&&r.date===ds);
+
+/* 그 기록 직전까지 읽은 쪽 = 같은 책의 더 이른 날짜 중 가장 마지막 기록의 page (없으면 시작 쪽-1) */
+function prevPage(bid,ds){
+  const b=BOOK[bid]; const base=Math.max(0,(b&&+b.startPage||1)-1);
+  const rs=readsOfBook(bid).filter(r=>r.date<ds);
+  return rs.length?(+rs[rs.length-1].page||base):base;
+}
+const deltaOf=r=>r?Math.max(0,(+r.page||0)-prevPage(r.bookId,r.date)):0;
+const pagesOnDate=(mid,ds)=>readsOnDate(mid,ds).reduce((s,r)=>s+deltaOf(r),0);
+function pagesInMonth(mid,ym){
+  return readsOfMember(mid).filter(r=>ymOf(r.date)===ym).reduce((s,r)=>s+deltaOf(r),0);
+}
+const pagesTotal=mid=>readsOfMember(mid).reduce((s,r)=>s+deltaOf(r),0);
+function lastReadDate(mid){ const rs=readsOfMember(mid); return rs.length?rs[rs.length-1].date:null; }
+function currentPage(bid){
+  const rs=readsOfBook(bid); if(!rs.length) return 0;
+  return Math.max(...rs.map(r=>+r.page||0));
+}
+function progressOf(b){
+  const tp=+b.totalPages||0, cur=currentPage(b.id);
+  if(!tp) return null;
+  return Math.max(0,Math.min(100,Math.round(cur/tp*100)));
+}
+function readSpan(b){
+  const rs=readsOfBook(b.id); if(!rs.length) return null;
+  return {from:rs[0].date,to:rs[rs.length-1].date,days:new Set(rs.map(r=>r.date)).size};
+}
+
+/* ---------- 저장 ---------- */
+async function saveBook(b){
+  BOOK[b.id]=b; render();
+  const {id,...body}=b;
+  try{ await setDoc(doc(fs,C_BOOK,id),body); return true; }
+  catch(e){ toast('책 저장에 실패했습니다 — 인터넷 연결을 확인해 주세요'); return false; }
+}
+async function removeBook(b){
+  try{
+    const snap=await getDocs(query(collection(fs,C_READ),where('bookId','==',b.id)));
+    for(const d of snap.docs) await deleteDoc(d.ref);
+    await deleteDoc(doc(fs,C_BOOK,b.id));
+    toast('책과 그 기록을 삭제했습니다'); return true;
+  }catch(e){ toast('삭제에 실패했습니다'); return false; }
+}
+async function saveRead(mid,bid,ds,page,photo){
+  const k=readKey(mid,bid,ds);
+  const body={memberId:mid,bookId:bid,date:ds,page:+page||0,photo:photo||'',at:new Date().toISOString()};
+  READ[k]=body; render();
+  try{ await setDoc(doc(fs,C_READ,k),body); return true; }
+  catch(e){ toast('기록 저장에 실패했습니다 — 인터넷 연결을 확인해 주세요'); return false; }
+}
+async function removeRead(mid,bid,ds){
+  const k=readKey(mid,bid,ds);
+  delete READ[k]; render();
+  try{ await deleteDoc(doc(fs,C_READ,k)); return true; }
+  catch(e){ toast('기록 삭제에 실패했습니다'); return false; }
+}
+async function saveMember(m){
+  const {id,...body}=m;
+  try{ await setDoc(doc(fs,C_MEM,id),body); return true; }
+  catch(e){ toast('저장 실패'); return false; }
+}
+async function saveCfg(patch){
+  Object.assign(CFG,patch);
+  try{ await setDoc(doc(fs,C_CFG,'settings'),{title:CFG.title}); return true; }
+  catch(e){ toast('설정 저장 실패'); return false; }
+}
+async function deleteMember(m){
+  try{
+    for(const col of [C_READ,C_BOOK]){
+      const snap=await getDocs(query(collection(fs,col),where('memberId','==',m.id)));
+      for(const d of snap.docs) await deleteDoc(d.ref);
+    }
+    await deleteDoc(doc(fs,C_MEM,m.id));
+    if(me===m.id){ me=null; try{localStorage.removeItem(LS);}catch(e){} }
+    toast(`${labelText(m)} 계정과 독서 기록을 삭제했습니다`); return true;
+  }catch(e){ toast('삭제 실패'); return false; }
+}
+
+/* ---------- 이미지 ---------- */
+async function decodeImg(file){
+  try{ return await createImageBitmap(file); }
+  catch(e){
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();
+      await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src=url; });
+      return img;
+    } finally { URL.revokeObjectURL(url); }
+  }
+}
+async function shrink(file,max,limit){
+  const src=await decodeImg(file);
+  const w=src.width||src.naturalWidth, h=src.height||src.naturalHeight;
+  if(!w||!h) throw new Error('decode');
+  const sc=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*sc)); c.height=Math.max(1,Math.round(h*sc));
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  src.close&&src.close();
+  let q=.8,url=c.toDataURL('image/jpeg',q);
+  while(url.length*0.75>limit&&q>0.3){ q-=0.1; url=c.toDataURL('image/jpeg',q); }
+  if(!url||url==='data:,') throw new Error('encode');
+  return url;
+}
+async function pickImage(file,max,limit){
+  if(!file||!/^image\//.test(file.type)){ toast('이미지 파일만 올릴 수 있습니다'); return null; }
+  try{ return await shrink(file,max,limit); }
+  catch(e){ toast('사진 형식을 처리하지 못했습니다. 스크린샷으로 저장한 뒤 다시 올려 보세요'); return null; }
+}
+
+/* ---------- 렌더 ---------- */
+function softRender(){
+  const ae=document.activeElement, vw=document.getElementById('app');
+  const typing=!!(ae&&vw&&vw.contains(ae)&&((ae.tagName==='INPUT'&&/^(text|password|date|search|number)$/.test(ae.type))||(ae.tagName==='TEXTAREA'&&!ae.readOnly)||ae.isContentEditable));
+  const gen=!!document.getElementById('apwCode');
+  if(typing||gen){ deferredRender=true; return; }
+  render();
+}
+document.addEventListener('focusout',()=>{ if(deferredRender){ deferredRender=false; setTimeout(softRender,60); } });
+
+function render(){
+  const gate=document.getElementById('gate'), app=document.getElementById('app');
+  if(!me&&!isAdmin){ gate.classList.remove('hide'); app.classList.add('hide'); renderGate(); return; }
+  gate.classList.add('hide'); app.classList.remove('hide');
+
+  document.getElementById('siteTitle').textContent=CFG.title||'독서 모임';
+  const nDone=allDone().length, ym=ymOf(todayKST());
+  const monthAll=ACT().reduce((s,m)=>s+pagesInMonth(m.id,ym),0);
+  document.getElementById('periodLab').textContent=`함께 읽은 책 ${nDone}권 · 이번 달 ${monthAll.toLocaleString()}쪽`;
+  const m=memById(me);
+  document.getElementById('meChip').textContent=isAdmin?(m?`관리자 · ${labelText(m)}`:'관리자'):labelText(m);
+  document.getElementById('meChip').className='chip'+(isAdmin?' admin':'');
+  document.getElementById('adminBtn').classList.toggle('hide',!isAdmin);
+  document.getElementById('meBtn').classList.toggle('hide',!m);
+
+  const tabs=[['status','독서 현황'],['cal','인증 달력'],['shelf','책장']];
+  document.getElementById('tabs').innerHTML=tabs.map(([k,n])=>
+    `<button class="${tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');
+  document.getElementById('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; render(); });
+
+  const v=document.getElementById('view');
+  v.innerHTML = tab==='me'?viewMe() : tab==='admin'?viewAdmin() : tab==='cal'?viewCal() : tab==='shelf'?viewShelf() : viewStatus();
+  bindView(v);
+}
+
+/* ---------- 독서 현황 ---------- */
+function bookRowHtml(b,own){
+  const cur=currentPage(b.id), tp=+b.totalPages||0, pr=progressOf(b);
+  const sp=readSpan(b), done=b.status==='done';
+  const cov=b.cover?`<img class="bk-cv" src="${b.cover}" alt="">`
+                   :`<div class="bk-cv ph">표지<br>없음</div>`;
+  let meta=`${cur>0?`${cur.toLocaleString()}쪽`:'아직 기록 없음'}${tp?` / ${tp.toLocaleString()}쪽`:''}`;
+  if(sp) meta+=` · ${sp.days}일 기록`;
+  if(done&&b.finishedAt) meta+=` · ${b.finishedAt.slice(0,10)} 완독`;
+  let btns='';
+  if(own||isAdmin){
+    btns=`<div class="bk-btns">
+      <label class="btn sm ghost" style="display:inline-block">표지 ${b.cover?'바꾸기':'올리기'}
+        <input type="file" accept="image/*" class="hide" data-act="cover" data-b="${b.id}"></label>
+      <button class="btn sm ${done?'ghost':''}" data-act="done" data-b="${b.id}">${done?'다시 읽는 중으로':'다 읽음 표시'}</button>
+      <button class="btn sm ghost" data-act="bedit" data-b="${b.id}">정보 수정</button>
+      <button class="btn sm ghost red" data-act="bdel" data-b="${b.id}">삭제</button>
+    </div>`;
+  }
+  return `<div class="bk-row">${cov}<div class="bk-main">
+    <div class="bk-t">${esc(b.title)} ${done?'<span class="badge b-present"><i></i>완독</span>':''}</div>
+    <div class="bk-a">${esc(b.author||'')}</div>
+    ${pr!==null?`<div class="bar"><i style="width:${pr}%"></i></div>`:''}
+    <div class="bk-meta">${meta}${pr!==null?` · ${pr}%`:''}</div>
+    ${btns}</div></div>`;
+}
+
+function viewStatus(){
+  const ym=ymOf(todayKST());
+  let html='';
+  const m=memById(me);
+  if(m){
+    const mine=booksOf(me);
+    html+=`<div class="card"><h3>내 책</h3>
+      ${mine.length?mine.map(b=>bookRowHtml(b,true)).join(''):'<div class="muted small">아직 등록한 책이 없습니다. 아래에서 추가해 주세요.</div>'}
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+        <div class="row">
+          <div style="flex:2;min-width:160px"><label class="fl">책 제목</label><input type="text" id="nbTitle" placeholder="데미안"></div>
+          <div style="flex:1;min-width:110px"><label class="fl">지은이</label><input type="text" id="nbAuthor" placeholder="헤르만 헤세"></div>
+          <div style="flex:1;min-width:100px"><label class="fl">총 쪽수</label><input type="number" id="nbPages" placeholder="248" min="1"></div>
+          <div style="flex:1;min-width:100px"><label class="fl">시작 쪽</label><input type="number" id="nbStart" placeholder="1" min="1"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn sm" id="nbAdd">책 추가</button></div>
+        <div class="muted small" style="margin-top:8px">총 쪽수를 적으면 진행률이 자동으로 계산됩니다. 시작 쪽은 비워 두면 1쪽부터로 봅니다.</div>
+      </div></div>`;
+  }
+
+  html+=`<div class="card"><h3>모두의 독서 현황</h3>`;
+  const list=ACT();
+  if(!list.length) html+='<div class="muted small">참가자가 없습니다.</div>';
+  list.forEach(mm=>{
+    const reading=readingOf(mm.id), done=doneOf(mm.id).length;
+    const last=lastReadDate(mm.id);
+    html+=`<div class="bk-row" style="display:block">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <b style="font-size:15px">${labelHtml(mm)}</b>
+        ${mm.id===me?'<span class="badge b-wait"><i></i>나</span>':''}
+        <span class="muted small">${last?`마지막 기록 ${mmdd(last)}`:'아직 기록 없음'}</span>
+      </div>
+      <div class="statrow">
+        <div class="stat"><div class="n">${pagesInMonth(mm.id,ym).toLocaleString()}</div><div class="l">이번 달 쪽수</div></div>
+        <div class="stat"><div class="n">${pagesTotal(mm.id).toLocaleString()}</div><div class="l">누적 쪽수</div></div>
+        <div class="stat"><div class="n">${done}</div><div class="l">완독</div></div>
+        <div class="stat"><div class="n">${reading.length}</div><div class="l">읽는 중</div></div>
+      </div>`;
+    if(reading.length){
+      reading.forEach(b=>{
+        const pr=progressOf(b), cur=currentPage(b.id);
+        html+=`<div style="margin-top:10px">
+          <div class="bk-t" style="font-size:13.5px">${esc(b.title)} <span class="muted small" style="font-weight:400">${esc(b.author||'')}</span></div>
+          ${pr!==null?`<div class="bar"><i style="width:${pr}%"></i></div>`:''}
+          <div class="bk-meta">${cur?`${cur.toLocaleString()}쪽까지`:'아직 기록 없음'}${b.totalPages?` / ${(+b.totalPages).toLocaleString()}쪽`:''}${pr!==null?` · ${pr}%`:''}</div>
+        </div>`;
+      });
+    }
+    html+=`</div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+/* ---------- 인증 달력 ---------- */
+function viewCal(){
+  const who=calWho&&memById(calWho)?calWho:me;
+  const target=memById(who);
+  if(!target) return `<div class="card"><div class="muted small">참가자를 먼저 선택해 주세요.</div></div>`;
+  const today=todayKST();
+  if(!calYM) calYM=ymOf(today);
+  const [y,mo]=calYM.split('-').map(Number);
+  const first=`${y}-${pad2(mo)}-01`, dim=daysInMonth(y,mo), lead=dowOf(first);
+  const mine=who===me, editable=mine||isAdmin;
+
+  let picker='';
+  if(isAdmin||ACT().length>1){
+    picker=`<select class="sel" id="calWho">${ACT().map(mm=>
+      `<option value="${mm.id}" ${mm.id===who?'selected':''}>${esc(labelText(mm))}</option>`).join('')}</select>`;
+  }
+
+  let cells='';
+  for(let i=0;i<lead;i++) cells+=`<div class="calcell pad"></div>`;
+  let monthSum=0, dayCount=0;
+  for(let d=1;d<=dim;d++){
+    const ds=`${y}-${pad2(mo)}-${pad2(d)}`, dw=dowOf(ds);
+    const rs=readsOnDate(who,ds), pg=pagesOnDate(who,ds);
+    if(pg>0){ monthSum+=pg; }
+    if(rs.length) dayCount++;
+    const future=ds>today;
+    const cls=['calcell','s'+dw,rs.length?'has':'',ds===today?'today':'',future?'future':'',(editable&&!future)?'can':''].filter(Boolean).join(' ');
+    const names=rs.map(r=>BOOK[r.bookId]?BOOK[r.bookId].title:'(삭제된 책)').join(', ');
+    cells+=`<div class="${cls}" ${(editable&&!future)?`data-act="cal" data-d="${ds}"`:''}>
+      <div class="d">${d}</div>
+      ${rs.length?`<div class="pg">+${pg.toLocaleString()}쪽</div><div class="bk">${esc(names)}</div>`:''}
+      ${rs.some(r=>r.photo)?'<div class="cam">📷</div>':''}
+    </div>`;
+  }
+
+  const prev=mo===1?`${y-1}-12`:`${y}-${pad2(mo-1)}`;
+  const next=mo===12?`${y+1}-01`:`${y}-${pad2(mo+1)}`;
+  return `<div class="card"><div class="calwrap">
+    <div class="calnav">
+      <button data-act="calmv" data-ym="${prev}">‹</button>
+      <div class="lab">${y}년 ${mo}월</div>
+      <button data-act="calmv" data-ym="${next}">›</button>
+      <div class="spacer"></div>
+      ${picker}
+    </div>
+    <div class="calsum">
+      <span>이 달 읽은 쪽수 <b>${monthSum.toLocaleString()}쪽</b></span>
+      <span>기록한 날 <b>${dayCount}일</b></span>
+      <span>누적 <b>${pagesTotal(who).toLocaleString()}쪽</b></span>
+    </div>
+    <div class="calgrid">${DAY_KO.map((n,i)=>`<div class="caldow s${i}">${n}</div>`).join('')}${cells}</div>
+    <div class="muted small">${editable?'날짜를 눌러 그날 읽은 데까지의 쪽수를 적으면, 읽은 양은 자동으로 계산됩니다. 기한은 없으니 지난 날짜도 언제든 채울 수 있습니다.':'다른 참가자의 기록은 보기만 할 수 있습니다.'}</div>
+  </div></div>`;
+}
+
+function openReadDialog(ds){
+  const who=calWho&&memById(calWho)?calWho:me;
+  const books=booksOf(who);
+  if(!books.length){ toast('먼저 독서 현황 탭에서 읽을 책을 추가해 주세요'); return; }
+  const existing=readsOnDate(who,ds);
+  const firstBid=existing.length?existing[0].bookId:(readingOf(who)[0]||books[0]).id;
+
+  const d=document.createElement('div'); d.className='modal';
+  d.innerHTML=`<div class="box rdlg">
+    <div style="font-weight:800;font-size:16px;margin-bottom:4px">${ds.slice(0,4)}년 ${+ds.slice(5,7)}월 ${+ds.slice(8,10)}일 (${DAY_KO[dowOf(ds)]})</div>
+    <div class="muted small" style="margin-bottom:12px">오늘 읽은 데까지의 쪽수를 적어 주세요</div>
+    <label class="fl">책</label>
+    <select class="sel" id="rdBook" style="width:100%">${books.map(b=>
+      `<option value="${b.id}" ${b.id===firstBid?'selected':''}>${esc(b.title)}${b.status==='done'?' (완독)':''}</option>`).join('')}</select>
+    <label class="fl" style="margin-top:10px">오늘까지 읽은 쪽</label>
+    <input type="number" id="rdPage" min="0" placeholder="예: 152">
+    <div class="pv" id="rdPv"></div>
+    <label class="fl" style="margin-top:12px">인증 사진 <span style="color:var(--dim)">(선택)</span></label>
+    <input type="file" accept="image/*" id="rdPhoto">
+    <div id="rdThumb" style="margin-top:8px"></div>
+    <div class="row" style="justify-content:space-between;margin-top:16px">
+      <button class="btn ghost sm red hide" id="rdDel">기록 삭제</button>
+      <div class="row" style="margin:0">
+        <button class="btn ghost sm" id="rdX">취소</button>
+        <button class="btn sm" id="rdOk">저장</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(d);
+
+  const sel=d.querySelector('#rdBook'), inp=d.querySelector('#rdPage');
+  const pv=d.querySelector('#rdPv'), del=d.querySelector('#rdDel'), th=d.querySelector('#rdThumb');
+  let photo='';
+
+  function syncExisting(){
+    const r=readAt(who,sel.value,ds);
+    inp.value=r?(r.page||''):'';
+    photo=r&&r.photo||'';
+    del.classList.toggle('hide',!r);
+    th.innerHTML=photo?`<img src="${photo}" style="max-width:120px;border-radius:9px;border:1px solid var(--line)">`:'';
+    upd();
+  }
+  function upd(){
+    const bid=sel.value, b=BOOK[bid], base=prevPage(bid,ds), p=+inp.value||0;
+    const delta=Math.max(0,p-base);
+    const tp=+((b&&b.totalPages)||0);
+    pv.innerHTML=`직전까지 ${base.toLocaleString()}쪽 → 오늘 읽은 양 <b>${delta.toLocaleString()}쪽</b>`
+      +(tp?`<br><span class="muted">${b.title} ${tp.toLocaleString()}쪽 중 ${Math.min(100,Math.round(p/tp*100))}%</span>`:'')
+      +(p&&p<base?`<br><span style="color:var(--amber)">직전 기록(${base.toLocaleString()}쪽)보다 작습니다. 다시 읽는 중이라면 그대로 저장해도 됩니다.</span>`:'');
+  }
+  sel.onchange=syncExisting; inp.oninput=upd;
+  d.querySelector('#rdPhoto').onchange=async e=>{
+    const f=e.target.files&&e.target.files[0]; e.target.value='';
+    if(!f) return;
+    const src=await pickImage(f,900,160000);
+    if(src){ photo=src; th.innerHTML=`<img src="${photo}" style="max-width:120px;border-radius:9px;border:1px solid var(--line)">`; }
+  };
+  d.querySelector('#rdX').onclick=()=>d.remove();
+  del.onclick=()=>{ const bid=sel.value; d.remove(); confirmBox('이 날의 기록을 지울까요?',()=>removeRead(who,bid,ds)); };
+  d.querySelector('#rdOk').onclick=async()=>{
+    const bid=sel.value, p=+inp.value||0;
+    if(!p){ toast('쪽수를 적어 주세요'); return; }
+    d.remove();
+    const okSave=await saveRead(who,bid,ds,p,photo);
+    if(okSave){
+      const b=BOOK[bid], tp=+((b&&b.totalPages)||0);
+      toast(`${mmdd(ds)} · ${Math.max(0,p-prevPage(bid,ds)).toLocaleString()}쪽 기록했습니다`);
+      if(tp&&p>=tp&&b.status!=='done'){
+        confirmBox(`${b.title}을(를) 끝까지 읽었습니다. 책장에 완독으로 올릴까요?`,()=>{
+          saveBook(Object.assign({},b,{status:'done',finishedAt:new Date().toISOString()}));
+        });
+      }
+    }
+  };
+  syncExisting();
+  setTimeout(()=>inp.focus(),40);
+}
+
+/* ---------- 책장 ---------- */
+function viewShelf(){
+  const list=allDone();
+  let html=`<div class="card"><h3>책장 <span class="muted small" style="font-weight:400">· 완독 ${list.length}권</span></h3>`;
+  if(!list.length){
+    html+=`<div class="muted small">아직 완독한 책이 없습니다. 독서 현황 탭에서 책을 "다 읽음"으로 표시하면 여기에 박제됩니다.</div></div>`;
+    return html;
+  }
+  html+=`<div class="shelf">`;
+  list.forEach(b=>{
+    const mm=memById(b.memberId), sp=readSpan(b), tp=+b.totalPages||0;
+    html+=`<div class="sh">
+      ${b.cover?`<img class="cv" src="${b.cover}" alt="">`:`<div class="cv ph">${esc(b.title)}</div>`}
+      <div>
+        <div class="t">${esc(b.title)}</div>
+        <div class="a">${esc(b.author||'')}</div>
+      </div>
+      <div class="who2">${labelHtml(mm)}</div>
+      <div class="f">
+        ${b.finishedAt?`${b.finishedAt.slice(0,10)} 완독<br>`:''}
+        ${tp?`${tp.toLocaleString()}쪽`:''}${sp?`${tp?' · ':''}${sp.days}일에 걸쳐 읽음`:''}
+      </div>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  return html;
+}
+
+/* ---------- 내 정보 ---------- */
+function viewMe(){
+  const m=memById(me);
+  if(!m) return `<div class="card"><div class="muted small">참가자 계정으로 입장해야 볼 수 있습니다.</div></div>`;
+  return `<div class="card"><h3>내 정보</h3>
+    <label class="fl">이름</label><input type="text" id="myName" value="${esc(m.name||'')}">
+    <label class="fl" style="margin-top:10px">별명 <span style="color:var(--dim)">(다른 사람에게는 별명만 보입니다)</span></label>
+    <input type="text" id="myNick" value="${esc(m.nickname||'')}">
+    <div class="row" style="margin-top:14px">
+      <button class="btn sm" id="mySave">저장</button>
+      <button class="btn sm ghost" id="myPw">비밀번호 바꾸기</button>
+    </div>
+    <div class="muted small" style="margin-top:10px">읽은 기록과 책은 그대로 유지됩니다.</div></div>`;
+}
+
+/* ---------- 관리자 ---------- */
+function viewAdmin(){
+  const pend=pendingList();
+  let html='';
+  html+=`<div class="card"><h3>가입 승인 ${pend.length?`<span class="badge b-wait"><i></i>${pend.length}명 대기</span>`:''}</h3>`;
+  if(!pend.length) html+='<div class="muted small">대기 중인 신청이 없습니다.</div>';
+  pend.forEach(m=>{
+    html+=`<div class="srow"><b>${esc(m.name)}</b> <span class="muted small">${esc(m.nickname||'')}</span>
+      <div class="spacer"></div>
+      <button class="btn sm" data-act="aok" data-m="${m.id}">승인</button>
+      <button class="btn sm ghost red" data-act="ano" data-m="${m.id}">거절</button></div>`;
+  });
+  html+=`</div>`;
+
+  html+=`<div class="card"><h3>모임 이름</h3>
+    <label class="fl">제목</label><input type="text" id="cTitle" value="${esc(CFG.title||'독서 모임')}">
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="cSave">저장</button></div></div>`;
+
+  html+=`<div class="card"><h3>참가자 관리</h3>`;
+  const list=ACT();
+  if(!list.length) html+='<div class="muted small">참가자가 없습니다.</div>';
+  list.forEach(m=>{
+    html+=`<div class="srow"><b>${labelHtml(m)}</b>
+      <span class="muted small">책 ${booksOf(m.id).length}권 · 기록 ${readsOfMember(m.id).length}일</span>
+      <div class="spacer"></div>
+      <button class="btn sm ghost red" data-act="mdel" data-m="${m.id}">계정 삭제</button></div>`;
+  });
+  html+=`<div class="muted small" style="margin-top:10px">계정을 지우면 그 사람의 책과 독서 기록도 함께 사라집니다.</div></div>`;
+
+  html+=`<div class="card"><h3>관리자 비밀번호 바꾸기</h3>
+    <div class="small muted" style="margin-bottom:10px">새 비밀번호를 넣고 만들기를 누르면 아래에 코드가 나옵니다. 그 코드로 <code>reading.html</code>의 <code>const ADMIN_AUTH = {</code> 블록을 통째로 바꿔 GitHub에 올리면 바뀝니다.</div>
+    <div class="row">
+      <input type="password" id="apw1" placeholder="새 관리자 비밀번호" style="flex:1;min-width:160px">
+      <input type="password" id="apw2" placeholder="다시 입력" style="flex:1;min-width:160px">
+      <button class="btn sm" id="apwGo">만들기</button>
+    </div>
+    <div id="apwOut" style="margin-top:12px"></div></div>`;
+  return html;
+}
+
+/* ---------- 이벤트 ---------- */
+function bindView(v){
+  v.querySelectorAll('[data-act="cal"]').forEach(c=>c.onclick=()=>openReadDialog(c.dataset.d));
+  v.querySelectorAll('[data-act="calmv"]').forEach(b=>b.onclick=()=>{ calYM=b.dataset.ym; render(); });
+  const cw=v.querySelector('#calWho'); if(cw) cw.onchange=()=>{ calWho=cw.value; render(); };
+
+  v.querySelectorAll('[data-act="cover"]').forEach(el=>el.onchange=async e=>{
+    const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+    const b=BOOK[el.dataset.b]; if(!b) return;
+    const src=await pickImage(f,700,140000);
+    if(src&&await saveBook(Object.assign({},b,{cover:src}))) toast('표지를 올렸습니다');
+  });
+  v.querySelectorAll('[data-act="done"]').forEach(btn=>btn.onclick=()=>{
+    const b=BOOK[btn.dataset.b]; if(!b) return;
+    if(b.status==='done') saveBook(Object.assign({},b,{status:'reading',finishedAt:''}));
+    else saveBook(Object.assign({},b,{status:'done',finishedAt:new Date().toISOString()}));
+  });
+  v.querySelectorAll('[data-act="bdel"]').forEach(btn=>btn.onclick=()=>{
+    const b=BOOK[btn.dataset.b]; if(!b) return;
+    confirmBox(`"${b.title}"과(와) 그 독서 기록을 모두 지울까요?`,()=>removeBook(b));
+  });
+  v.querySelectorAll('[data-act="bedit"]').forEach(btn=>btn.onclick=()=>{
+    const b=BOOK[btn.dataset.b]; if(!b) return;
+    const d=document.createElement('div'); d.className='modal';
+    d.innerHTML=`<div class="box">
+      <div style="font-weight:800;margin-bottom:12px">책 정보 수정</div>
+      <label class="fl">제목</label><input type="text" id="ebT" value="${esc(b.title)}">
+      <label class="fl" style="margin-top:10px">지은이</label><input type="text" id="ebA" value="${esc(b.author||'')}">
+      <label class="fl" style="margin-top:10px">총 쪽수</label><input type="number" id="ebP" value="${b.totalPages||''}" min="1">
+      <label class="fl" style="margin-top:10px">시작 쪽</label><input type="number" id="ebS" value="${b.startPage||''}" min="1">
+      <div class="row" style="justify-content:flex-end;margin-top:16px">
+        <button class="btn ghost sm" data-x>취소</button><button class="btn sm" data-ok>저장</button></div></div>`;
+    d.querySelector('[data-x]').onclick=()=>d.remove();
+    d.querySelector('[data-ok]').onclick=()=>{
+      const t=d.querySelector('#ebT').value.trim();
+      if(!t){ toast('제목을 적어 주세요'); return; }
+      const patch={title:t,author:d.querySelector('#ebA').value.trim(),
+        totalPages:+d.querySelector('#ebP').value||0,startPage:+d.querySelector('#ebS').value||1};
+      d.remove(); saveBook(Object.assign({},b,patch));
+    };
+    document.body.appendChild(d);
+  });
+
+  const add=v.querySelector('#nbAdd');
+  if(add) add.onclick=async()=>{
+    const t=v.querySelector('#nbTitle').value.trim();
+    if(!t){ toast('책 제목을 적어 주세요'); return; }
+    const b={id:uid('b'),memberId:me,title:t,
+      author:v.querySelector('#nbAuthor').value.trim(),
+      totalPages:+v.querySelector('#nbPages').value||0,
+      startPage:+v.querySelector('#nbStart').value||1,
+      cover:'',status:'reading',createdAt:new Date().toISOString(),finishedAt:''};
+    if(await saveBook(b)) toast('책을 추가했습니다');
+  };
+
+  const ms=v.querySelector('#mySave');
+  if(ms) ms.onclick=async()=>{
+    const m=memById(me); if(!m) return;
+    const name=v.querySelector('#myName').value.trim(), nick=v.querySelector('#myNick').value.trim();
+    if(!name){ toast('이름을 적어 주세요'); return; }
+    const newDisp=nick||name;
+    if(MEM.some(x=>x.id!==me&&isApproved(x)&&(x.nickname||x.name)===newDisp)){ toast('이미 같은 표시 이름을 쓰는 참가자가 있습니다'); return; }
+    if(await saveMember(Object.assign({},m,{name,nickname:nick}))) toast('저장했습니다');
+  };
+  const mp=v.querySelector('#myPw');
+  if(mp) mp.onclick=()=>{
+    const m=memById(me); if(!m) return;
+    const d=document.createElement('div'); d.className='modal';
+    d.innerHTML=`<div class="box"><div style="font-weight:800;margin-bottom:12px">비밀번호 바꾸기</div>
+      <input type="password" id="p0" placeholder="현재 비밀번호">
+      <input type="password" id="p1" placeholder="새 비밀번호 (4자 이상)" style="margin-top:8px">
+      <input type="password" id="p2" placeholder="새 비밀번호 확인" style="margin-top:8px">
+      <div class="err" id="pe"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn ghost sm" data-x>취소</button><button class="btn sm" data-ok>바꾸기</button></div></div>`;
+    d.querySelector('[data-x]').onclick=()=>d.remove();
+    d.querySelector('[data-ok]').onclick=async()=>{
+      const e=d.querySelector('#pe');
+      const cur=d.querySelector('#p0').value, n1=d.querySelector('#p1').value, n2=d.querySelector('#p2').value;
+      if(await sha(cur)!==m.pw){ e.textContent='현재 비밀번호가 맞지 않습니다'; return; }
+      if(n1.length<4){ e.textContent='새 비밀번호는 4자 이상이어야 합니다'; return; }
+      if(n1!==n2){ e.textContent='새 비밀번호가 서로 다릅니다'; return; }
+      d.remove();
+      if(await saveMember(Object.assign({},m,{pw:await sha(n1)}))) toast('비밀번호를 바꿨습니다');
+    };
+    document.body.appendChild(d);
+  };
+
+  v.querySelectorAll('[data-act="aok"]').forEach(b=>b.onclick=async()=>{
+    const m=memById(b.dataset.m); if(!m) return;
+    if(await saveMember(Object.assign({},m,{approved:true}))) toast(`${m.name} 님을 승인했습니다`);
+  });
+  v.querySelectorAll('[data-act="ano"]').forEach(b=>b.onclick=()=>{
+    const m=memById(b.dataset.m); if(!m) return;
+    confirmBox(`${m.name} 님의 가입 신청을 거절할까요?`,()=>deleteMember(m));
+  });
+  v.querySelectorAll('[data-act="mdel"]').forEach(b=>b.onclick=()=>{
+    const m=memById(b.dataset.m); if(!m) return;
+    confirmBox(`${labelText(m)} 계정과 모든 독서 기록을 지울까요?`,()=>deleteMember(m));
+  });
+
+  const cs=v.querySelector('#cSave');
+  if(cs) cs.onclick=async()=>{
+    if(await saveCfg({title:v.querySelector('#cTitle').value.trim()||'독서 모임'})){ toast('저장했습니다'); render(); }
+  };
+
+  const ag=v.querySelector('#apwGo');
+  if(ag) ag.onclick=async()=>{
+    const a=v.querySelector('#apw1').value, b2=v.querySelector('#apw2').value;
+    const out=v.querySelector('#apwOut');
+    if(a.length<4){ out.innerHTML='<div class="err">4자 이상으로 정해 주세요</div>'; return; }
+    if(a!==b2){ out.innerHTML='<div class="err">두 값이 서로 다릅니다</div>'; return; }
+    const salt=hex(crypto.getRandomValues(new Uint8Array(16))), iter=ADMIN_AUTH.iter;
+    const hh=await pbkdf2(a,salt,iter);
+    out.innerHTML=`<textarea id="apwCode" rows="5" readonly style="width:100%"></textarea>
+      <div class="muted small" style="margin-top:6px">이 코드를 reading.html에 반영하기 전까지는 지금 비밀번호가 계속 쓰입니다.</div>`;
+    out.querySelector('#apwCode').value='const ADMIN_AUTH = {\n  salt: "'+salt+'",\n  iter: '+iter+',\n  hash: "'+hh+'"\n};';
+  };
+}
+
+/* ---------- 게이트 ---------- */
+function renderGate(){
+  const list=ACT();
+  document.getElementById('noMem').classList.toggle('hide',!!list.length);
+  const ml=document.getElementById('memList');
+  ml.innerHTML=list.map(m=>`<button data-m="${m.id}">${esc(dispName(m))}</button>`).join('');
+  ml.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    ml.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+  });
+}
+function initGate(){
+  document.getElementById('toReg').onclick=()=>{
+    document.getElementById('loginCard').classList.add('hide');
+    document.getElementById('regCard').classList.remove('hide');
+  };
+  document.getElementById('toLogin').onclick=()=>{
+    document.getElementById('regCard').classList.add('hide');
+    document.getElementById('loginCard').classList.remove('hide');
+  };
+  document.getElementById('loginBtn').onclick=async()=>{
+    const err=document.getElementById('loginErr'); err.textContent='';
+    const sel=document.querySelector('#memList button.on');
+    const pw=document.getElementById('pwIn').value;
+    const m=sel?memById(sel.dataset.m):null;
+    if(m&&isApproved(m)&&await sha(pw)===m.pw){
+      me=m.id; isAdmin=false;
+      try{ localStorage.setItem(LS,JSON.stringify({me})); }catch(e){}
+      tab='status'; render(); return;
+    }
+    if(await verifyAdmin(pw)){
+      isAdmin=true; me=(m&&isApproved(m))?m.id:null;
+      tab=me?'status':'admin';
+      try{ if(me) localStorage.setItem(LS,JSON.stringify({me})); else localStorage.removeItem(LS); }catch(e){}
+      render(); toast('관리자 모드로 들어왔습니다'); return;
+    }
+    err.textContent=sel?'비밀번호가 맞지 않습니다':'참가자를 먼저 선택해 주세요';
+  };
+  document.getElementById('pwIn').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('loginBtn').click(); };
+  document.getElementById('regBtn').onclick=async()=>{
+    const err=document.getElementById('regErr'); err.textContent='';
+    const name=document.getElementById('rName').value.trim();
+    const nick=document.getElementById('rNick').value.trim();
+    const p1=document.getElementById('rPw').value, p2=document.getElementById('rPw2').value;
+    if(!name){ err.textContent='이름을 적어 주세요'; return; }
+    if(p1.length<4){ err.textContent='비밀번호는 4자 이상이어야 합니다'; return; }
+    if(p1!==p2){ err.textContent='비밀번호가 서로 다릅니다'; return; }
+    const disp=nick||name;
+    if(MEM.some(x=>(x.nickname||x.name)===disp)){ err.textContent='이미 같은 이름(별명)이 있습니다. 다르게 적어 주세요'; return; }
+    const id=uid('m');
+    const ok=await saveMember({id,name,nickname:nick,pw:await sha(p1),approved:false,createdAt:new Date().toISOString()});
+    if(!ok){ err.textContent='신청에 실패했습니다. 잠시 뒤 다시 시도해 주세요'; return; }
+    document.getElementById('regCard').classList.add('hide');
+    document.getElementById('loginCard').classList.remove('hide');
+    document.getElementById('gateNote').textContent='가입을 신청했습니다. 관리자가 승인하면 입장할 수 있습니다.';
+  };
+  document.getElementById('meBtn').onclick=()=>{ tab='me'; render(); };
+  document.getElementById('adminBtn').onclick=()=>{ tab='admin'; render(); };
+  document.getElementById('logoutBtn').onclick=()=>{
+    me=null; isAdmin=false; calWho=null;
+    try{ localStorage.removeItem(LS); }catch(e){}
+    render();
+  };
+  document.getElementById('cfgSave').onclick=()=>{
+    const e=document.getElementById('cfgErr'); e.textContent='';
+    let cfg=null;
+    try{ cfg=JSON.parse(document.getElementById('cfgIn').value.replace(/^[^{]*/,'').replace(/;?\s*$/,'')); }
+    catch(err){ e.textContent='형식이 올바르지 않습니다. { } 안의 내용을 그대로 붙여넣어 주세요'; return; }
+    if(!cfg||!cfg.apiKey||!cfg.projectId){ e.textContent='apiKey와 projectId가 보이지 않습니다'; return; }
+    try{ localStorage.setItem(LSC,JSON.stringify(cfg)); }catch(err){}
+    location.reload();
+  };
+}
+function showSetup(){ document.getElementById('setup').classList.remove('hide'); }
+function loadConfig(){
+  if(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId) return FIREBASE_CONFIG;
+  try{
+    const s=JSON.parse(localStorage.getItem(LSC)||'null');
+    if(s&&s.apiKey&&s.projectId) return s;
+  }catch(e){}
+  return null;
+}
+function restoreSession(){
+  if(me) return;
+  let s=null; try{ s=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){}
+  if(s&&s.me&&memById(s.me)&&isApproved(memById(s.me))) me=s.me;
+}
+
+/* ---------- BOOT ---------- */
+(async function boot(){
+  initGate();
+  const cfg=loadConfig();
+  if(!cfg){ showSetup(); return; }
+  let app;
+  try{ app=initializeApp(cfg); fs=getFirestore(app); }
+  catch(e){
+    showSetup();
+    document.getElementById('cfgErr').textContent='Firebase 연결에 실패했습니다. 설정값을 다시 확인해 주세요.';
+    return;
+  }
+  if(location.protocol==='file:'){
+    banner('로컬 파일로 열면 로그인이 동작하지 않습니다',
+      'Firebase 인증은 <code>http://</code> 또는 <code>https://</code> 주소에서만 됩니다. GitHub Pages 등에 올린 뒤 그 주소로 접속해 주세요.');
+  }else{
+    try{ await signInAnonymously(getAuth(app)); }
+    catch(e){
+      const c=(e&&e.code)||'', msg=(e&&e.message)||'';
+      if(c.indexOf('operation-not-allowed')>=0||c.indexOf('configuration-not-found')>=0){
+        banner('Firebase에서 "익명" 로그인이 꺼져 있습니다',
+          'Firebase 콘솔 → <b>빌드 → Authentication</b> → <b>익명</b> → <b>사용 설정</b> 후 새로고침해 주세요.');
+      }else if(c.indexOf('unauthorized-domain')>=0){
+        banner('이 주소가 Firebase에 등록되어 있지 않습니다',
+          `Firebase 콘솔 → <b>Authentication → Settings → 승인된 도메인</b>에서 <code>${esc(location.hostname)}</code> 을 추가하고 새로고침해 주세요.`);
+      }else{
+        banner('인증 연결에 실패했습니다',
+          `아래 내용을 그대로 알려 주시면 원인을 찾을 수 있습니다.<br><code>${esc(c||'(코드 없음)')}</code><br><span class="small">${esc(msg)}</span>`);
+      }
+    }
+  }
+  renderGate();
+
+  onSnapshot(doc(fs,C_CFG,'settings'),s=>{
+    if(s.exists()){ const d=s.data(); CFG={title:d.title||'독서 모임'}; }
+    restoreSession(); softRender();
+  },()=>{});
+
+  onSnapshot(collection(fs,C_MEM),snap=>{
+    MEM=snap.docs.map(d=>Object.assign({id:d.id},d.data()))
+                 .sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+    restoreSession();
+    if(me&&!memById(me)&&!isAdmin){ me=null; try{localStorage.removeItem(LS);}catch(e){} }
+    softRender();
+  },()=>{ toast('참가자 목록을 불러오지 못했습니다. Firestore 규칙을 확인해 주세요'); });
+
+  onSnapshot(collection(fs,C_BOOK),snap=>{
+    const next={}; snap.forEach(d=>next[d.id]=Object.assign({id:d.id},d.data())); BOOK=next; softRender();
+  },()=>{});
+
+  onSnapshot(collection(fs,C_READ),snap=>{
+    const next={}; snap.forEach(d=>next[d.id]=d.data()); READ=next; softRender();
+  },()=>{});
+})();
+</script>
+</body>
+</html>
