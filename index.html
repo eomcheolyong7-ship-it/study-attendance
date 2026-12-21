@@ -382,7 +382,12 @@ const labelText=m=>(isAdmin&&m&&m.nickname&&m.nickname!==m.name)?`${m.nickname} 
 const labelHtml=m=>(isAdmin&&m&&m.nickname&&m.nickname!==m.name)?`${esc(m.nickname)} <span class="mnick">(${esc(m.name)})</span>`:esc(dispName(m));
 // 승인 여부: approved 필드가 없는 기존 가입자는 승인된 것으로 취급
 const isApproved=m=>!!m&&m.approved!==false;
-const ACT=()=>MEM.filter(isApproved);
+const isDormant=m=>!!m&&m.dormant===true;
+/* 집계·요일 탭에 나오는 참가자 = 승인됨 + 휴면 아님 */
+const ACT=()=>MEM.filter(m=>isApproved(m)&&!isDormant(m));
+/* 입장 화면 목록 = 승인된 사람 전부(휴면 포함) */
+const LOGINABLE=()=>MEM.filter(isApproved);
+const dormantList=()=>MEM.filter(m=>isApproved(m)&&isDormant(m));
 const pendingList=()=>MEM.filter(m=>!isApproved(m));
 let deferredRender=false;
 const uid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -581,6 +586,17 @@ function render(){
   document.getElementById('periodLab').textContent=
     `참가자 ${ACT().length}명 · 이번 주 ${mmdd(mondayOf(todayKST()))}~${mmdd(addDays(mondayOf(todayKST()),6))}`;
 
+  const _dm=memById(me);
+  let _dn=document.getElementById('dormNote');
+  if(_dm&&isDormant(_dm)&&!isAdmin){
+    if(!_dn){
+      _dn=document.createElement('div'); _dn.id='dormNote'; _dn.className='card';
+      _dn.style.cssText='border-color:#7a6a2a;background:#241f14';
+      _dn.innerHTML='<h3 style="color:var(--amber)">휴면 상태입니다</h3><div class="small">지금은 출결 집계에서 빠져 있어 인증 사진을 올릴 수 없습니다. 다시 참여하려면 관리자에게 복귀 전환을 요청하세요. 지난 기록은 그대로 남아 있습니다.</div>';
+      const vw=document.getElementById('view'); vw.parentNode.insertBefore(_dn,vw);
+    }
+  } else if(_dn) _dn.remove();
+
   const m=memById(me), chip=document.getElementById('meChip');
   chip.textContent=isAdmin?(m?`관리자 · ${dispName(m)}`:'관리자 모드'):dispName(m);
   chip.className='chip'+(isAdmin?' admin':'');
@@ -771,15 +787,22 @@ function viewAdmin(){
       <textarea id="apwCode" readonly style="min-height:110px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn sm ghost" id="apwCopy">복사</button></div>
     </div></div>`;
-  let rows='';
-  ACT().forEach(m=>{
+  const mkRow=m=>{
     const n=Object.keys(REC).filter(k=>REC[k]&&REC[k].memberId===m.id).length;
-    rows+=`<div class="srow" style="padding:9px 0;border-bottom:1px solid var(--line)">
+    const dm=isDormant(m);
+    return `<div class="srow" style="padding:9px 0;border-bottom:1px solid var(--line)">
       <div style="flex:1;min-width:120px"><b>${esc(dispName(m))}</b> <span class="mnick">${m.nickname&&m.nickname!==m.name?'실명 '+esc(m.name):'별명 없음'}</span>
+        ${dm?'<span class="badge b-wait"><i></i>휴면</span>':''}
         <div class="muted small">기록 ${n}일</div></div>
+      <button class="btn sm ${dm?'':'ghost'}" data-act="adorm" data-m="${m.id}" data-v="${dm?'0':'1'}">${dm?'복귀시키기':'휴면 전환'}</button>
       <button class="btn sm ghost" data-act="aresetpw" data-m="${m.id}">비밀번호 초기화</button>
       <button class="btn sm red" data-act="adel" data-m="${m.id}">계정 삭제</button></div>`;
-  });
+  };
+  let rows=ACT().map(mkRow).join('');
+  const dorm=dormantList();
+  if(dorm.length){
+    rows+=`<div class="muted small" style="margin:14px 0 2px;font-weight:700">휴면 계정 ${dorm.length}명</div>`+dorm.map(mkRow).join('');
+  }
   return pendHtml+`<div class="card"><h3>스터디 이름</h3>
     <label class="fl">이름</label>
     <input type="text" id="cTitle" value="${esc(CFG.title||'')}" placeholder="스터디 출결 체크">
@@ -813,9 +836,10 @@ function viewAdmin(){
   <div class="card"><h3>출결 변경 권한</h3>
     <div class="muted small">요일 탭의 각 참가자 카드에서 <b>자동 판정 / 인증 / 인증 없음</b>을 직접 지정할 수 있습니다.
     마감이 지난 날짜의 사진도 관리자 모드에서는 올리고 뺄 수 있습니다.</div></div>
-  ${apwCard}<div class="card"><h3>계정 관리 <span class="muted small" style="font-weight:400">· ${ACT().length}명</span></h3>
+  ${apwCard}<div class="card"><h3>계정 관리 <span class="muted small" style="font-weight:400">· 활동 ${ACT().length}명${dormantList().length?` · 휴면 ${dormantList().length}명`:''}</span></h3>
     ${rows||'<div class="muted small">참가자가 없습니다.</div>'}
-    <div class="muted small" style="margin-top:12px">계정을 삭제하면 그 사람의 출결 기록과 사진도 함께 지워집니다. 되돌릴 수 없습니다.</div></div>`;
+    <div class="muted small" style="margin-top:12px"><b>휴면 전환</b>은 잠시 쉬는 사람을 위한 기능입니다. 휴면으로 바꾸면 전체 현황과 요일 탭에서 빠지고 패스·논패스 집계에도 들어가지 않습니다. 기록과 사진은 그대로 남아 있고, 언제든 복귀시킬 수 있습니다.<br>
+    계정을 삭제하면 그 사람의 출결 기록과 사진도 함께 지워집니다. 되돌릴 수 없습니다.</div></div>`;
 }
 
 function startCountdown(){
@@ -917,6 +941,17 @@ function bindView(){
     let h24=h12%12; if(ampm==='pm') h24+=12;
     if(await saveCfg({dlOffset:off,dlHour:h24,dlMinute:mi})){ toast('마감 시간을 저장했습니다'); render(); }
   };
+  v.querySelectorAll('[data-act="adorm"]').forEach(b=>b.onclick=()=>{
+    const t=memById(b.dataset.m); if(!t) return;
+    const toDorm=b.dataset.v==='1';
+    const act=async()=>{
+      if(await saveMember(Object.assign({},t,{dormant:toDorm}))){
+        toast(`${labelText(t)} 님을 ${toDorm?'휴면으로 전환했습니다':'복귀시켰습니다'}`); render();
+      }
+    };
+    if(toDorm) confirmBox(`${labelText(t)} 님을 휴면으로 전환할까요? 전체 현황과 요일 탭에서 빠지고 집계에 들어가지 않습니다. 기록은 그대로 남습니다.`,act);
+    else act();
+  });
   v.querySelectorAll('[data-act="adel"]').forEach(b=>b.onclick=()=>{
     const t=memById(b.dataset.m); if(!t) return;
     confirmBox(`${labelText(t)} 계정을 삭제합니다. 출결 기록과 사진도 함께 지워지고 되돌릴 수 없습니다.`,async()=>{
@@ -974,8 +1009,8 @@ function renderGate(){
   document.getElementById('app').classList.add('hide');
   document.getElementById('gate').classList.remove('hide');
   const list=document.getElementById('memList');
-  document.getElementById('noMem').classList.toggle('hide',ACT().length>0);
-  list.innerHTML=ACT().map(m=>`<button data-id="${m.id}" class="${gateSel===m.id?'on':''}">${esc(dispName(m))}</button>`).join('')||`<span class="muted small">—</span>`;
+  document.getElementById('noMem').classList.toggle('hide',LOGINABLE().length>0);
+  list.innerHTML=LOGINABLE().map(m=>`<button data-id="${m.id}" class="${gateSel===m.id?'on':''}">${esc(dispName(m))}${isDormant(m)?' <span class="mnick">(휴면)</span>':''}</button>`).join('')||`<span class="muted small">—</span>`;
   list.querySelectorAll('button').forEach(b=>b.onclick=()=>{ gateSel=b.dataset.id; renderGate(); document.getElementById('pwIn').focus(); });
 }
 function openDefaultTab(){
