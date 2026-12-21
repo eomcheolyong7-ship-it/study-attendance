@@ -299,9 +299,9 @@ const DAY_KEY = ['sun','mon','tue','wed','thu','fri','sat'];
 // 관리자 비밀번호는 코드에 그대로 적지 않고 PBKDF2 해시로만 둡니다.
 // 바꾸려면 관리자 화면의 "관리자 비밀번호 바꾸기"에서 새 값을 만들어 이 블록을 통째로 교체하세요.
 const ADMIN_AUTH = {
-  salt: "43dbda6ae46db969ced79c35ff640e3b",
+  salt: "1a3fe30a1901aa2914a184ab9dfcb245",
   iter: 200000,
-  hash: "4409248d5ed22813fc1448643835510a30933e6ac09b72f84e3f22b196872894"
+  hash: "36c414d8ccef170474da7fe86243bfbe271ab733bacb7ebfcce191f44a3ac011"
 };
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const unhex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
@@ -315,8 +315,9 @@ const LSC = 'studyatt.fbcfg.v1';
 
 let fs=null;
 let MEM=[], REC={}, PHOTO={};
-let CFG={title:'스터디 출결 체크',startDate:null,endDate:null,dlOffset:1,dlHour:2,dlMinute:0};
+let CFG={title:'스터디 출결 체크',dlOffset:1,dlHour:2,dlMinute:0};
 let me=null, isAdmin=false, tab='board', wkStart=null;
+const BOARD_WEEKS=12;
 let cdTimer=null, photoUnsub=null, photoDate=null, photoReady=false;
 const MAX_PHOTOS=10;
 
@@ -339,24 +340,34 @@ function deadlineRuleText(){
 }
 const mondayOf=ds=>{const d=dowOf(ds);return addDays(ds,d===0?-6:1-d);};
 const mmdd=ds=>ds.slice(5).replace('-','/');
-function dateRange(){
-  const out=[]; if(!CFG.startDate||!CFG.endDate) return out;
-  let d=CFG.startDate,g=0; while(d<=CFG.endDate&&g++<800){out.push(d);d=addDays(d,1);} return out;
+/* 기간 설정 없이, 기록이 있는 가장 이른 날부터 오늘까지를 범위로 봅니다 */
+function firstDate(){
+  let f=null;
+  Object.values(REC).forEach(r=>{ if(r&&r.date&&(!f||r.date<f)) f=r.date; });
+  return f||todayKST();
 }
-function weeks(){
-  if(!CFG.startDate||!CFG.endDate) return [];
-  const out=[]; let s=mondayOf(CFG.startDate),g=0;
-  while(s<=CFG.endDate&&g++<120){
-    const days=[]; for(let i=0;i<7;i++) days.push(addDays(s,i));
-    out.push({start:s,end:addDays(s,6),idx:out.length+1,days}); s=addDays(s,7);
-  }
+function dateRange(){
+  const out=[]; let d=firstDate(); const end=todayKST(); let g=0;
+  while(d<=end&&g++<1500){ out.push(d); d=addDays(d,1); }
   return out;
 }
-const inPeriod=ds=>!!(CFG.startDate&&CFG.endDate&&ds>=CFG.startDate&&ds<=CFG.endDate);
+const mkWeek=(start,idx)=>{
+  const days=[]; for(let i=0;i<7;i++) days.push(addDays(start,i));
+  return {start,end:addDays(start,6),idx,days};
+};
+/* 전체 현황에 보여줄 주 — 기록이 있는 첫 주부터 이번 주까지(최근 BOARD_WEEKS주) */
+function weeks(){
+  const out=[]; let s=mondayOf(firstDate()); const end=mondayOf(todayKST()); let g=0;
+  while(s<=end&&g++<220){ out.push(mkWeek(s,out.length+1)); s=addDays(s,7); }
+  if(!out.length) out.push(mkWeek(mondayOf(todayKST()),1));
+  return out.length>BOARD_WEEKS?out.slice(-BOARD_WEEKS):out;
+}
+const inPeriod=ds=>true;
 function curWeek(){
-  const ws=weeks(); if(!ws.length) return null;
-  if(!wkStart) wkStart=inPeriod(todayKST())?mondayOf(todayKST()):ws[0].start;
-  return ws.find(w=>w.start===wkStart)||ws[0];
+  if(!wkStart) wkStart=mondayOf(todayKST());
+  const base=mondayOf(firstDate());
+  const idx=Math.round((new Date(wkStart+'T12:00:00+09:00')-new Date(base+'T12:00:00+09:00'))/6048e5)+1;
+  return mkWeek(wkStart,Math.max(1,idx));
 }
 
 /* ---------- misc ---------- */
@@ -435,7 +446,7 @@ async function saveMember(m){
 }
 async function saveCfg(patch){
   Object.assign(CFG,patch);
-  try{ await setDoc(doc(fs,'config','settings'),{title:CFG.title,startDate:CFG.startDate,endDate:CFG.endDate,dlOffset:CFG.dlOffset,dlHour:CFG.dlHour,dlMinute:CFG.dlMinute}); return true; }
+  try{ await setDoc(doc(fs,'config','settings'),{title:CFG.title,dlOffset:CFG.dlOffset,dlHour:CFG.dlHour,dlMinute:CFG.dlMinute}); return true; }
   catch(e){ toast('설정 저장 실패'); return false; }
 }
 async function deleteMember(m){
@@ -568,7 +579,7 @@ function render(){
   document.getElementById('app').classList.remove('hide');
   document.getElementById('siteTitle').textContent=CFG.title||'스터디 출결 체크';
   document.getElementById('periodLab').textContent=
-    (CFG.startDate&&CFG.endDate)?`기간 ${CFG.startDate} ~ ${CFG.endDate}`:'기간 미설정 (관리자 설정 필요)';
+    `참가자 ${ACT().length}명 · 이번 주 ${mmdd(mondayOf(todayKST()))}~${mmdd(addDays(mondayOf(todayKST()),6))}`;
 
   const m=memById(me), chip=document.getElementById('meChip');
   chip.textContent=isAdmin?(m?`관리자 · ${dispName(m)}`:'관리자 모드'):dispName(m);
@@ -589,23 +600,19 @@ function render(){
 }
 
 function renderWeekNav(){
-  const nav=document.getElementById('wknav'), ws=weeks(), w=curWeek();
+  const nav=document.getElementById('wknav'), w=curWeek();
   if(!w||tab==='me'||tab==='admin'){ nav.innerHTML=''; nav.classList.add('hide'); return; }
   nav.classList.remove('hide');
-  const i=ws.findIndex(x=>x.start===w.start);
-  const isCur=inPeriod(todayKST())&&mondayOf(todayKST())===w.start;
+  const isCur=mondayOf(todayKST())===w.start;
   nav.innerHTML=`
-    <button id="wkPrev" ${i<=0?'disabled':''} title="이전 주">‹</button>
-    <button id="wkNext" ${i>=ws.length-1?'disabled':''} title="다음 주">›</button>
+    <button id="wkPrev" title="이전 주">\u2039</button>
+    <button id="wkNext" title="다음 주">\u203a</button>
     <div class="lab">${w.idx}주차 <span>${mmdd(w.start)} (월) ~ ${mmdd(w.end)} (일)</span></div>
     ${isCur?'':`<button class="hbtn" id="wkToday" style="margin-left:auto">이번 주로</button>`}`;
   const go=d=>{
-    const t=ws[i+d]; if(!t) return;
-    if(tab!=='board'){
-      const k=dowOf(tab), nd=t.days[k===0?6:k-1];
-      tab=inPeriod(nd)?nd:(t.days.find(x=>inPeriod(x))||'board');
-    }
-    wkStart=t.start; render();
+    const ns=addDays(w.start,d*7);
+    if(tab!=='board'){ const k=dowOf(tab); tab=addDays(ns,k===0?6:k-1); }
+    wkStart=ns; render();
   };
   const pv=nav.querySelector('#wkPrev'), nx=nav.querySelector('#wkNext'), td=nav.querySelector('#wkToday');
   if(pv) pv.onclick=()=>go(-1);
@@ -617,8 +624,8 @@ function renderTabs(){
   const nav=document.getElementById('tabs'), w=curWeek(), today=todayKST();
   let btns=`<button data-tab="board" class="${tab==='board'?'on':''}">전체 현황</button>`;
   if(w) w.days.forEach(d=>{
-    const dw=dowOf(d), ok=inPeriod(d);
-    btns+=`<button data-tab="${d}" class="${tab===d?'on':''} ${dw===0?'sun':''}" ${ok?'':'disabled'} title="${ok?'':'스터디 기간 외'}">
+    const dw=dowOf(d);
+    btns+=`<button data-tab="${d}" class="${tab===d?'on':''} ${dw===0?'sun':''}">
       ${DAY_KO[dw]}<span class="sub">${mmdd(d)}${d===today?' ·오늘':''}</span></button>`;
   });
   nav.innerHTML=btns;
@@ -629,7 +636,7 @@ function renderTabs(){
 function viewBoard(){
   const ws=weeks();
   if(!ACT().length) return `<div class="card"><h3>전체 현황</h3><div class="muted small">참가자가 없습니다.</div></div>`;
-  if(!ws.length) return `<div class="card"><h3>전체 현황</h3><div class="muted small">관리자가 스터디 기간을 설정하면 현황표가 표시됩니다.</div></div>`;
+  if(!ws.length) return `<div class="card"><h3>전체 현황</h3><div class="muted small">아직 기록이 없습니다.</div></div>`;
   const today=todayKST(), tot={};
   ACT().forEach(m=>tot[m.id]={present:0,pass:0,fail:0});
   dateRange().forEach(d=>ACT().forEach(m=>{
@@ -650,7 +657,7 @@ function viewBoard(){
   ws.forEach(w=>{
     const days=w.days.filter(d=>inPeriod(d));
     if(!days.length) return;
-    const isCur=inPeriod(today)&&mondayOf(today)===w.start;
+    const isCur=mondayOf(today)===w.start;
     let head=`<th class="nm">참가자</th>`;
     days.forEach(d=>head+=`<th${d===today?' style="color:var(--fg);font-weight:700"':''}>${DAY_KO[dowOf(d)]}<br><span style="font-size:10px;opacity:.7">${mmdd(d)}</span></th>`);
     head+=`<th>주간</th>`;
@@ -773,15 +780,11 @@ function viewAdmin(){
       <button class="btn sm ghost" data-act="aresetpw" data-m="${m.id}">비밀번호 초기화</button>
       <button class="btn sm red" data-act="adel" data-m="${m.id}">계정 삭제</button></div>`;
   });
-  return pendHtml+`<div class="card"><h3>스터디 기간 설정</h3>
-    <div class="row">
-      <div style="flex:1;min-width:150px"><label class="fl">시작일</label><input type="date" id="cStart" value="${CFG.startDate||''}"></div>
-      <div style="flex:1;min-width:150px"><label class="fl">종료일</label><input type="date" id="cEnd" value="${CFG.endDate||''}"></div>
-    </div>
-    <label class="fl" style="margin-top:10px">스터디 이름</label>
+  return pendHtml+`<div class="card"><h3>스터디 이름</h3>
+    <label class="fl">이름</label>
     <input type="text" id="cTitle" value="${esc(CFG.title||'')}" placeholder="스터디 출결 체크">
-    <div class="row" style="margin-top:12px"><button class="btn sm" id="cSave">기간·이름 저장</button></div>
-    <div class="muted small" style="margin-top:10px">기간은 월요일 시작 기준으로 주 단위로 나뉘어 표시됩니다.</div></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="cSave">저장</button></div>
+    <div class="muted small" style="margin-top:10px">기간은 따로 정하지 않습니다. 월요일 시작 기준으로 주가 계속 이어지고, 주 이동 버튼으로 지난 주와 다음 주를 볼 수 있습니다.</div></div>
   <div class="card"><h3>인증 마감 시간 설정</h3>
     <div class="muted small" style="margin-bottom:10px">현재 마감: <b>${deadlineRuleText()}</b> — 예: 그날 자정 전까지로 하려면 "그날·오후·11:30"처럼 설정하세요.</div>
     <div class="row">
@@ -901,11 +904,8 @@ function bindView(){
   };
   const cs=document.getElementById('cSave');
   if(cs) cs.onclick=async()=>{
-    const s=document.getElementById('cStart').value, e=document.getElementById('cEnd').value;
-    if(!s||!e) return toast('시작일과 종료일을 입력해 주세요');
-    if(s>e) return toast('종료일이 시작일보다 빠릅니다');
-    if(await saveCfg({startDate:s,endDate:e,title:document.getElementById('cTitle').value.trim()||'스터디 출결 체크'})){
-      wkStart=null; toast('기간을 저장했습니다'); render();
+    if(await saveCfg({title:document.getElementById('cTitle').value.trim()||'스터디 출결 체크'})){
+      toast('저장했습니다'); render();
     }
   };
   const ds2=document.getElementById('dlSave');
@@ -979,8 +979,8 @@ function renderGate(){
   list.querySelectorAll('button').forEach(b=>b.onclick=()=>{ gateSel=b.dataset.id; renderGate(); document.getElementById('pwIn').focus(); });
 }
 function openDefaultTab(){
-  wkStart=inPeriod(todayKST())?mondayOf(todayKST()):null;
-  tab=inPeriod(todayKST())?todayKST():'board';
+  wkStart=mondayOf(todayKST());
+  tab=todayKST();
 }
 function initGate(){
   const err=document.getElementById('loginErr');
@@ -1145,7 +1145,7 @@ function loadConfig(){
   renderGate();
 
   onSnapshot(doc(fs,'config','settings'),s=>{
-    if(s.exists()){ const d=s.data(); CFG={title:d.title||'스터디 출결 체크',startDate:d.startDate||null,endDate:d.endDate||null,
+    if(s.exists()){ const d=s.data(); CFG={title:d.title||'스터디 출결 체크',
       dlOffset:[0,1].includes(d.dlOffset)?d.dlOffset:1, dlHour:(Number.isInteger(d.dlHour)&&d.dlHour>=0&&d.dlHour<=23)?d.dlHour:2, dlMinute:[0,30].includes(d.dlMinute)?d.dlMinute:0}; }
     restoreSession(); softRender();
   },()=>{});
